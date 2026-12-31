@@ -1,0 +1,10 @@
+.env
+*.key
+*.pem
+*.asc
+*.sql
+*.sql.gz
+*.tar.gz
+backups/
+sessions/
+*.log
