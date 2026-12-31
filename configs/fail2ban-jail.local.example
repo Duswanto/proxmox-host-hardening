@@ -1,0 +1,20 @@
+# Example fail2ban jail (sanitized placeholders).
+# /etc/fail2ban/jail.local
+#
+# After installing, test it: fail logins from a test address, confirm the
+# ban with `fail2ban-client status sshd`, then unban the test address.
+
+[DEFAULT]
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+# Never ban the admin's own paths in.
+ignoreip = 127.0.0.1/8 <lan-subnet> <tailnet-range>
+
+[sshd]
+enabled = true
+port    = ssh
+filter  = sshd
+logpath = /var/log/auth.log
+maxretry = 3
+bantime = 24h

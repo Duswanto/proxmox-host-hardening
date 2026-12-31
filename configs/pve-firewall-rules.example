@@ -1,0 +1,27 @@
+# Example Proxmox VE host firewall rules (sanitized placeholders).
+# Host-level file: /etc/pve/nodes/<host>/host.fw
+# Datacenter firewall must be enabled as well for host rules to apply.
+
+[OPTIONS]
+enable: 1
+policy_in: DROP
+policy_out: ACCEPT
+log_level_in: info
+
+[RULES]
+# Management from the office LAN only
+IN ACCEPT -source <lan-subnet> -p tcp -dport 22 -log nolog # SSH from LAN
+IN ACCEPT -source <lan-subnet> -p tcp -dport 8006 -log nolog # Web UI from LAN
+
+# Management from the private overlay network (tailnet) only
+IN ACCEPT -source <tailnet-range> -p tcp -dport 22 -log nolog # SSH from tailnet
+IN ACCEPT -source <tailnet-range> -p tcp -dport 8006 -log nolog # Web UI from tailnet
+
+# Cluster / migration traffic stays on the LAN, never public.
+# (Enable only the ports your cluster actually uses.)
+# IN ACCEPT -source <lan-subnet> -p tcp -dport 8006,60000:60050
+# IN ACCEPT -source <lan-subnet> -p udp -dport 5405:5412
+
+# Everything else hits policy_in: DROP.
+# There is deliberately no rule for the public interface:
+# it is down in configuration and its cable is unplugged.

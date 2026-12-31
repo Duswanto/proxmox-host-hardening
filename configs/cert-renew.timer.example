@@ -1,0 +1,30 @@
+# Example monthly certificate renewal for the Proxmox web UI.
+# The certificate is issued for the host's tailnet name, e.g.
+# <host>.<tailnet-name>, and installed into Proxmox after renewal.
+# Two units: cert-renew.service + cert-renew.timer (this file shows both).
+
+# --- /etc/systemd/system/cert-renew.service ---
+# [Unit]
+# Description=Renew web UI certificate for <host>.<tailnet-name>
+# After=network-online.target
+#
+# [Service]
+# Type=oneshot
+# ExecStart=/usr/local/sbin/cert-renew.sh
+#   # cert-renew.sh (owner-written, root-only) roughly:
+#   #   tailscale cert <host>.<tailnet-name>
+#   #   pvenode cert set <cert-file> <key-file> --force
+#   #   systemctl reload-or-restart pveproxy
+#
+# --- /etc/systemd/system/cert-renew.timer ---
+[Unit]
+Description=Monthly web UI certificate renewal
+
+[Timer]
+OnCalendar=monthly
+RandomizedDelaySec=1d
+Persistent=true
+Unit=cert-renew.service
+
+[Install]
+WantedBy=timers.target

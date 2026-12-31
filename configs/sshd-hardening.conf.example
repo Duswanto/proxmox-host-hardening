@@ -1,0 +1,22 @@
+# Example SSH hardening drop-in (sanitized placeholders).
+# /etc/ssh/sshd_config.d/99-hardening.conf
+#
+# IMPORTANT: install and prove the admin key in a fresh session BEFORE
+# applying this file. Keep an existing session open until key login works.
+
+PasswordAuthentication no
+ChallengeResponseAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+
+# Root may log in with a key only (needed by some Proxmox workflows);
+# use "no" if your workflow allows a non-root admin with sudo instead.
+PermitRootLogin prohibit-password
+
+# Only these accounts may ever log in over SSH.
+AllowUsers root <admin-user>
+
+MaxAuthTries 3
+LoginGraceTime 30
+X11Forwarding no
+AllowTcpForwarding no
